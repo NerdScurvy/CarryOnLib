@@ -130,7 +130,7 @@ namespace CarryOn.Utility
         private static string[] ReadStringArray(ITreeAttribute tree, string key)
         {
             if (tree is TreeAttribute ta && ta.HasAttribute(key))
-                return ta.GetStringArray(key);
+                return ta.GetStringArray(key) ?? [];
 
             return (tree[key] as StringArrayAttribute)?.value ?? [];
         }

@@ -1,5 +1,5 @@
 {
-  "modVersion": "1.0.0-rc.1",
+  "modVersion": "1.0.0-rc.2",
   "dependencies": {
     "game": "1.22.0"
   }

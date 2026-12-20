@@ -95,6 +95,10 @@ Reference CarryOnLib in your mod project to:
 
 Note: `CarryOnConfig`, `CarryCodes`, and related configuration types live in the [CarryOn mod](https://github.com/Nerdscurvy/CarryOn) itself, not in CarryOnLib. CarryOnLib provides `CarryConstants` as a small subset of codes for modder use.
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for notable changes.
+
 ## License
 
 CarryOnLib is distributed under the UNLICENSE. See the UNLICENSE file for details.

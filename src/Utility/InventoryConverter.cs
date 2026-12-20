@@ -25,7 +25,10 @@ namespace CarryOn.Utility
             {
                 var slotKey = $"slot-{i}";
                 var itemstack = slots?.GetItemstack(i.ToString())?.Clone();
-                backpackSlots.SetItemstack(slotKey, itemstack);
+                if (itemstack != null)
+                {
+                    backpackSlots.SetItemstack(slotKey, itemstack);
+                }
             }
 
             backpack.SetAttribute("slots", backpackSlots);
