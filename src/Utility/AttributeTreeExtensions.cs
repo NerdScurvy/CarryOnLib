@@ -81,11 +81,11 @@ namespace CarryOn.Utility
 
         /// <summary>
         /// Evaluates a boolean logic expression using dot-notation attribute keys.
-        /// Supports <c>&amp;</c> (AND) and <c>|</c> (OR) operators.
+        /// Supports <c>&amp;</c>/<c>&amp;&amp;</c> (AND) and <c>|</c>/<c>||</c> (OR) operators.
         /// Precedence: AND binds tighter than OR (standard boolean precedence).
-        /// When both operators are present, the expression is split on <c>|</c> first,
-        /// then each group is split on <c>&amp;</c>. Missing or non-boolean keys are
-        /// treated as <c>true</c> (with a warning logged).
+        /// When both operators are present, the expression is split on OR first,
+        /// then each group is split on AND. Missing, empty, or non-boolean keys are
+        /// treated as <c>true</c> (a warning is logged for missing/non-boolean keys).
         /// </summary>
         /// <param name="config">The attribute tree to evaluate against.</param>
         /// <param name="api">The API, used for logging.</param>
@@ -94,6 +94,9 @@ namespace CarryOn.Utility
         public static bool EvaluateDotNotationLogic(this ITreeAttribute config, ICoreAPI api, string logicString)
         {
             if (string.IsNullOrWhiteSpace(logicString)) return true;
+
+            while (logicString.Contains("&&")) logicString = logicString.Replace("&&", "&");
+            while (logicString.Contains("||")) logicString = logicString.Replace("||", "|");
 
             bool isAnd = logicString.Contains("&");
             bool isOr = logicString.Contains("|");
@@ -110,36 +113,49 @@ namespace CarryOn.Utility
 
             if (isAnd && isOr)
             {
+                bool anyOrGroup = false;
                 foreach (var orGroup in keys)
                 {
                     var andKeys = orGroup.Split('&');
                     bool andResult = true;
-                    foreach (var key in andKeys)
+                    bool anyAndKey = false;
+                    foreach (var rawKey in andKeys)
                     {
-                        var attr = config.LookupValue(key.Trim());
+                        var key = rawKey.Trim();
+                        if (string.IsNullOrWhiteSpace(key)) continue;
+                        anyAndKey = true;
+
+                        var attr = config.LookupValue(key);
                         if (attr is BoolAttribute boolAttr)
                             andResult &= boolAttr.value;
                         else
                         {
-                            api.Logger.Warning($"{CarryConstants.ModId}: EvaluateDotNotationLogic - Key '{key.Trim()}' not found or not boolean, assuming true.");
+                            api.Logger.Warning($"{CarryConstants.ModId}: EvaluateDotNotationLogic - Key '{key}' not found or not boolean, assuming true.");
                             andResult &= true;
                         }
                     }
+                    if (!anyAndKey) continue;
+                    anyOrGroup = true;
                     if (andResult) return true;
                 }
-                return false;
+                return !anyOrGroup;
             }
 
             bool result = isOr ? false : true;
-            foreach (var key in keys)
+            bool anyKey = false;
+            foreach (var rawKey in keys)
             {
+                var key = rawKey.Trim();
+                if (string.IsNullOrWhiteSpace(key)) continue;
+                anyKey = true;
+
                 bool value;
-                var attr = config.LookupValue(key.Trim());
+                var attr = config.LookupValue(key);
                 if (attr is BoolAttribute boolAttr)
                     value = boolAttr.value;
                 else
                 {
-                    api.Logger.Warning($"{CarryConstants.ModId}: EvaluateDotNotationLogic - Key '{key.Trim()}' not found or not boolean, assuming true.");
+                    api.Logger.Warning($"{CarryConstants.ModId}: EvaluateDotNotationLogic - Key '{key}' not found or not boolean, assuming true.");
                     value = true;
                 }
 
@@ -147,7 +163,8 @@ namespace CarryOn.Utility
                 else if (isOr) result |= value;
                 else result = value;
             }
-            return result;
+
+            return anyKey ? result : true;
         }
     }
 }
