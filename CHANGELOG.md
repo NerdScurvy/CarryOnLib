@@ -5,6 +5,27 @@ All notable changes to **CarryOnLib** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-28
+
+Stable release of the 1.0 public API. Requires Vintage Story **1.22.0** or newer
+and ships alongside [Carry On](https://mods.vintagestory.at/carryon) 2.0.0.
+There are no public API changes since 1.0.0-rc.2; mods built against the
+`1.0.0-pre.*` releases must still migrate (see the breaking changes and
+migration steps in the [README](README.md)). Vintage Story 1.23 pre-releases have
+preliminary compatibility support through Carry On 2.0.0; use them with caution
+while 1.23 is still in pre-release.
+
+### Added
+
+- New mod icon.
+
+### Internal
+
+- The `tests/CarryOnLib.Tests` xUnit suite added in 1.0.0-rc.2 (not shipped with
+  the mod) covers attribute-tree condition evaluation, asset resolution, carry
+  error helper, JSON helpers, model transform parsing, tree serialization, and
+  wildcard matching.
+
 ## [1.0.0-rc.2] - 2026-12-20
 
 ### Fixed
